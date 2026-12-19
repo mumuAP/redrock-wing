@@ -163,16 +163,24 @@ for(const side of [-1,1]){
   });
 }
 box(scene,0,-3,-1700,3600,4,5000,flat(0xc05a34));
+const stream=[],flowUV=[];
+function bank(d,s){
+  return river(d)+s*(48+6*Math.cos(d*.016)+2.6*Math.sin(d*.113+s)+Math.cos(d*.37));
+}
 for(let d=-400;d<4000;d+=8){
   const z=-d,x=river(d),u=river(d+8);
+  for(const [k,s] of [[0,-1],[8,-1],[0,1],[0,1],[8,-1],[8,1]]){
+    stream.push(bank(d+k,s),0,z-k);flowUV.push(s,d+k);
+  }
   for(const side of [-1,1]){
-    const p=x+side*(45+6*Math.cos(d*.016)),q=u+side*(45+6*Math.cos((d+8)*.016));
-    quad([x,0,z],[u,0,z-8],[q,0,z-8],[p,0,z],0x0886aa,.98+.045*Math.sin(d*.2));
-    quad([p,0,z],[q,0,z-8],[q+side*6,.5,z-8],[p+side*6,.5,z],0x44c6c1);
-    quad([p+side*6,.5,z],[q+side*6,.5,z-8],[q+side*16,1,z-8],[p+side*16,1,z],0xf5ab62);
-    for(let i=0;i<12;i++){
-      const a=x+side*rand()*45,b=z-rand()*8;
-      tri([a,.1,b],[a+rand()*7,.1,b],[a+2,.1,b-.6],rand()<.1?0xffeda4:0x64dce4);
+    const p=bank(d,side),q=bank(d+8,side);
+    const beach=(k,a)=>[a+side*(6+3*Math.sin(k*.074)),.48,-k];
+    quad([p,0,z],[q,0,z-8],beach(d+8,q),beach(d,p),0xd88d56,.78+.3*rand());
+    quad(beach(d,p),beach(d+8,q),[q+side*18,-.92,z-8],[p+side*18,-.92,z],0xd5753d,.8+.23*rand());
+    for(let i=0;i<4;i++){
+      const a=p+side*(rand()*14-3),b=z-rand()*8,r=.7+rand()*3;
+      sandstone(a,b,r,r*.78);
+      quad([a-r,.52,b-r],[a+r,.52,b],[a-r,.52,b+r],[a-1.8*r,.52,b+r*.87],0x924934);
     }
     if(rand()<.6) pine(p+side*(18+rand()*35),0,z,5+rand()*11);
   }
@@ -197,20 +205,35 @@ const rocks=new T.BufferGeometry();
 rocks.setAttribute('position',new T.Float32BufferAttribute(positions,3));
 rocks.setAttribute('color',new T.Float32BufferAttribute(colours,3));
 mesh(scene,rocks,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
-const asphalt=canvasMap(512,4096,c=>{
-  c.fillStyle='#333447';c.fillRect(0,0,512,4096);
+const asphalt=canvasMap(1024,4096,c=>{
+  c.scale(2,1);
+  c.fillStyle='#393745';c.fillRect(0,0,512,4096);
   c.fillStyle='#fffbe0';
   for(const x of [10,496]) c.fillRect(x,0,6,4096);
   for(let i=0;i<22;i++) c.fillRect(248,i*158+65,16,90);
   for(let i=0;i<12;i++) c.fillRect(34+38*i,3840,25,206);
   c.font='900 206px Arial';c.textAlign='center';c.fillText('36',256,3770);
   for(const x of [68,390]) c.fillRect(x,2980,54,320);
+  for(let i=0;i<104;i++){
+    const y=1700+rand()*1780,x=256+(i%2?1:-1)*(12+rand()*73);
+    const len=140+rand()*680;
+    const fade=c.createLinearGradient(0,y,0,y-len);
+    fade.addColorStop(0,'#130e1800');fade.addColorStop(.07,'#0b061239');fade.addColorStop(1,'#150e1700');
+    c.strokeStyle=fade;c.lineWidth=1.5+rand()*3;c.beginPath();c.moveTo(x,y);c.lineTo(x+rand()*7-3,y-len);c.stroke();
+  }
+  const grit=c.getImageData(0,0,1024,4096);
+  for(let i=0;i<grit.data.length;i+=4){
+    const v=(rand()-.5)*34;
+    for(let j=0;j<3;j++)grit.data[i+j]+=v;
+  }
+  c.putImageData(grit,0,0);
 });
 asphalt.anisotropy=8;
 mesh(scene,new T.PlaneGeometry(46,430),new T.MeshBasicMaterial({map:asphalt}),0,94,-2895).rotation.x=-pi/2;
+const fieldLights=new T.Group();scene.add(fieldLights);
 function beacon(x,y,d,col,size){
-  ball(scene,x,y,-d,.46,.46,.46,flat(col));
-  glow(scene,x,y,-d,size,col);
+  ball(fieldLights,x,y,-d,.46,.46,.46,flat(col));
+  glow(fieldLights,x,y,-d,size,col);
 }
 for(const side of [-1,1]){
   for(let i=0;i<22;i++) beacon(side*23,94.6,2680+i*20,0xfff3bd,7);
@@ -222,4 +245,3 @@ for(let j=0;j<8;j++){
   box(scene,0,93,-d,14,.65,.65,0x504353);
   for(let i=-2;i<=2;i++) beacon(i*3,94,d,0xffae2d,7);
 }
-for(let j=0;j<4;j++) beacon(-31-j*3.2,95,2720,j<2?0xff2917:0xfffdec,9);

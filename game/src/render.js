@@ -1,4 +1,7 @@
 const renderer=new T.WebGLRenderer({canvas:document.querySelector('#scene'),antialias:true,alpha:false});
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=T.PCFSoftShadowMap;
+plane.traverse(part=>{if(part.isMesh && !part.material.transparent)part.castShadow=true});
 const rings=gates.map(g=>{
   const ring=new T.Group();ring.position.set(g.x,g.y,-g.d);scene.add(ring);
   for(const [r,t,color] of [[22,1.18,0xf58313],[22,.69,0xffeb39],[22,.31,0xffffc5]]){
@@ -19,11 +22,23 @@ const rings=gates.map(g=>{
   return {ring,arrows};
 });
 const smoke=[];
+const mist=canvasMap(128,256,c=>{
+  const g=c.createLinearGradient(0,0,128,0);
+  for(let i=0;i<=32;i++) g.addColorStop(i/32,'rgba(255,255,255,'+Math.pow(Math.sin(i*pi/32),2.7)+')');
+  c.fillStyle=g;c.fillRect(0,0,128,256);
+  c.globalCompositeOperation='destination-in';
+  const fade=c.createLinearGradient(0,0,0,256);
+  fade.addColorStop(0,'#fff0');fade.addColorStop(.52,'#fff5');fade.addColorStop(1,'#fffe');
+  c.fillStyle=fade;c.fillRect(0,0,128,256);
+});
 for(const side of [-1,1]){
   const geom=new T.BufferGeometry();
   const verts=new T.BufferAttribute(new Float32Array(144*3),3);
   geom.setAttribute('position',verts);
-  const material=new T.MeshBasicMaterial({color:0xfff8e9,transparent:true,opacity:.68,side:T.DoubleSide,depthWrite:false});
+  const uv=[];
+  for(let i=0;i<24;i++)uv.push(0,i/24,0,(i+1)/24,1,i/24,1,i/24,0,(i+1)/24,1,(i+1)/24);
+  geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  const material=new T.MeshBasicMaterial({map:mist,color:0xfffaec,transparent:true,opacity:.89,side:T.DoubleSide,depthWrite:false});
   const ribbon=mesh(scene,geom,material);ribbon.frustumCulled=false;
   smoke.push({ribbon,verts,side,history:[]});
 }
@@ -55,28 +70,29 @@ function drawSmoke(t,show){
       const a=points[i],b=points[i+1];
       for(const [j,p,s] of [[0,a,-1],[1,b,-1],[2,a,1],[3,a,1],[4,b,-1],[5,b,1]]){
         const k=i+Number(p===b);
-        const width=s*(.084+k*.011);
+        const width=s*(.14+k*.021);
         verts.setXYZ(i*6+j,p.x+cross.x*width,p.y+cross.y*width+Math.sin(k*.3+t*3)*k*.004,p.z+cross.z*width);
       }
     }
     verts.needsUpdate=true;
   }
 }
-const shadow=mesh(scene,new T.PlaneGeometry(17,12),new T.MeshBasicMaterial({map:halo,color:0x170d25,depthWrite:false,transparent:true}));
-shadow.rotation.x=-pi/2;
 function renderWorld(t){
   const title=f.mode==='title',parked=f.mode==='won',inside=f.cockpit;
   plane.position.set(f.x,f.y,-f.d);
   plane.rotation.set(f.pitch,-f.yaw,-f.bank,'YXZ');
   plane.visible=!inside;cockpit.visible=inside;
   prop.rotation.z=t*(parked?0:38+f.throttle*64);
+  outerDisc.visible=!parked;
   ailerons.forEach(({flap,s})=>flap.rotation.x=-s*f.bank*.58);
   tips.forEach(o=>o.material.opacity=.92+.08*Math.cos(t*6));
-  shadow.visible=mesaEdge(f.x,f.d);
-  shadow.position.set(f.x,94.045,-f.d);
-  shadow.material.opacity=clamp(1-(f.y-96)*.04,0,.95);
+  const settle=clamp(f.rollout/2.9,0,1);
+  if(settle>0){
+    plane.rotation.x+=.234*settle;
+    plane.position.y=94+.43+1.57*Math.cos(plane.rotation.x)-1.48*Math.sin(plane.rotation.x);
+  }
   rings.forEach(({ring,arrows},i)=>{
-    ring.visible=!title && i>=f.count && i<=f.count+1;
+    ring.visible=title?i===3:i===f.count || (i===f.count+1 && target().d-f.d<95);
     arrows.scale.setScalar(.97+.055*Math.sin(t*5));
     arrows.visible=i===f.count;
   });
@@ -84,20 +100,23 @@ function renderWorld(t){
   const right=new V(Math.cos(f.yaw),0,Math.sin(f.yaw));
   camera.position.copy(plane.position);
   if(title || parked){
-    camera.position.add(new V(parked?-8:-4.2,parked?3.9:4.3,parked?-12:14.5));
+    camera.position.add(new V(parked?-8:3.3,parked?3.9:4.8,parked?-12:14.5));
     camera.lookAt(plane.position);
-    camera.rotateY(.23);camera.rotateX(title?.13:.095);
+    camera.rotateY(title?.273:.23);camera.rotateX(title?.155:.095);
   }else if(inside){
     camera.position.y+=1.12;
     camera.rotation.set(f.pitch-.045,-f.yaw,-f.bank*.83,'YXZ');
+    blurDisc.rotation.z=t*(14+f.throttle*18);
     drawPanel();
   }else{
     camera.position.addScaledVector(forward,-17).addScaledVector(right,-f.bank*1.8);
-    camera.position.y+=5.53-f.pitch*10;
-    camera.rotation.set(f.pitch*.67-.129,-f.yaw-f.bank*.059,-f.bank*.12,'YXZ');
+    camera.position.y+=6.25-f.pitch*10;
+    camera.rotation.set(f.pitch*.67-.106,-f.yaw-f.bank*.059,-f.bank*.12,'YXZ');
   }
   sky.position.copy(camera.position);
   clouds.position.copy(camera.position);clouds.position.x+=Math.sin(t*.025)*65;
   drawSmoke(t,!inside && !parked && f.mode!=='taxi');
+  animateCanyon(t);
+  updateAirfield(t);
   renderer.render(scene,camera);
 }

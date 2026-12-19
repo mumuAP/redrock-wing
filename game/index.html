@@ -22,7 +22,11 @@ h1 span{color:#ffbe42}
 #launch:hover{background:#ffe699;transform:translateY(-2px)}
 #help{font:600 1vw/2 monospace;color:#fff0d8}
 nav{position:absolute;bottom:4%;right:3%;display:flex;gap:.4vw}
-nav.inside{bottom:auto;top:24%}
+nav.inside{bottom:auto;top:4%;right:10%}
+nav.inside button{padding:.8em .85em;letter-spacing:.065em}
+#menu.won #help{display:none}
+#menu.won #info{background:#100f21a6;border-left:3px solid #ffb53a;padding:1.2vw 2vw;border-radius:5px}
+#menu.won h1{font-size:6.4vw}
 #tag,small,#help{font-family:Consolas,monospace}
 #audio{position:absolute;top:4%;right:3%}
 section{display:grid;grid-template-columns:1fr 1fr;gap:1vw 3vw}
@@ -44,6 +48,8 @@ strong{display:block;font:bold italic 2.35vw Arial}
 <script src="src/flight.js"></script>
 <script src="src/sound.js"></script>
 <script src="src/scenery.js"></script>
+<script src="src/landmarks.js"></script>
+<script src="src/airfield.js"></script>
 <script src="src/aircraft.js"></script>
 <script src="src/render.js"></script>
 <script src="src/hud.js"></script>

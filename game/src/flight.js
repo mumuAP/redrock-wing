@@ -85,6 +85,11 @@ function stepFlight(dt){
   f.x+=Math.sin(f.yaw)*f.speed*dt;
   f.d+=Math.cos(f.yaw)*Math.cos(f.pitch)*f.speed*dt;
   if(f.y>400) return fail('ABOVE<br><span>COURSE</span>','Keep the gold gates in sight below 1,300 feet.');
+  const archRange=Math.hypot((f.x+91)/89,f.y/143);
+  if(Math.abs(f.d-1090)<22 && archRange>.94 && archRange<1.26+.36*Math.abs((f.x+91)/89))
+    return fail('ARCH<br><span>STRIKE</span>','Aim below the sandstone crown and stay close to the river center.');
+  if(Math.abs(f.d-1620)<7 && f.y<87 && f.y>34)
+    return fail('BRIDGE<br><span>STRIKE</span>','Climb above 290 feet to clear the suspension cables.');
   if(f.y<3 || f.x<wall(f.d,-1)+5 || f.x>wall(f.d,1)-5)
     return fail('CANYON<br><span>STRIKE</span>','Stay over the river channel. Bank early and use Q / E to aim.');
   if(!final && f.d>=g.d) return crossGate(g);

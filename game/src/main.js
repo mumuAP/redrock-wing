@@ -9,6 +9,7 @@ function resize(){
 }
 window.addEventListener('resize',resize);resize();
 function showMenu(tag,title,info,action){
+  $('#menu').classList.toggle('won',f.mode==='won');
   $('#tag').textContent=tag;$('h1').innerHTML=title;
   $('#info').innerHTML=info;$('#launch').textContent=action+'   ▶';
   $('#menu').hidden=false;$('nav').hidden=true;
@@ -75,7 +76,8 @@ function frame(now){
   let dt=clamp((now-last)/1000,0,.1);last=now;
   if(f.mode!=='paused') elapsed+=dt;
   if(f.mode==='title'){
-    f.d=42+Math.sin(elapsed*.13)*35;f.y=108+4*Math.sin(elapsed*.68);
+    f.d=750+Math.sin(elapsed*.13)*35;f.y=92+4*Math.sin(elapsed*.68);
+    f.x=10-(f.d-790)*.35;f.yaw=-.42;
     f.bank=-.31+Math.sin(elapsed*.56)*.17;
   }
   while(dt>0){
