@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>Redrock Wing · 赤峡穿环</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#211732;color:#fff7de;font-family:Arial,sans-serif;overflow:hidden;user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+button{cursor:pointer;color:inherit;font:800 1vw Arial;letter-spacing:.12em;border:1px solid #fff6;background:#122035d9;padding:.8em 1.2em;border-radius:6px}
+button:hover,button:focus-visible{color:#172033;background:white}
+#menu{position:absolute;inset:0;background:linear-gradient(90deg,#150e21eb,#22152d94 30%,transparent 62%);padding-left:6vw;display:flex;justify-content:center;flex-direction:column;align-items:start}
+#menu[hidden],nav[hidden]{display:none}
+h1{font:1000 italic 7.25vw/.85 'Arial Black',Arial,sans-serif;letter-spacing:-.075em;margin:.26em 0;text-shadow:0 .05em #812829}
+h1 span{color:#ffbe42}
+#tag,small{color:#ffcc6a;font:bold 1.12vw monospace;letter-spacing:.22em}
+#info{font:600 1.35vw/1.6 Arial;max-width:37vw}
+#launch{margin:2vw 0;background:#ffbe36;color:#241933;text-transform:uppercase;font:bold italic 1.52vw Arial;letter-spacing:.05em;min-width:16vw;box-shadow:0 4px #c65423}
+#launch:hover{background:#ffe699;transform:translateY(-2px)}
+#help{font:600 1vw/2 monospace;color:#fff0d8}
+nav{position:absolute;bottom:4%;right:3%;display:flex;gap:.4vw}
+nav.inside{bottom:auto;top:24%}
+#tag,small,#help{font-family:Consolas,monospace}
+#audio{position:absolute;top:4%;right:3%}
+section{display:grid;grid-template-columns:1fr 1fr;gap:1vw 3vw}
+strong{display:block;font:bold italic 2.35vw Arial}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<canvas id="hud"></canvas>
+<div id="menu">
+  <div id="tag"></div><h1></h1><div id="info"></div>
+  <button id="launch">Start &nbsp; ▶</button>
+  <div id="help">W/S Pitch &nbsp; A/D Roll &nbsp; Q/E Yaw &nbsp; C View<br>Shift/Ctrl Throttle &nbsp; Space Boost &nbsp; R Restart<br>M Mouse &nbsp; P Pause &nbsp; B Brake &nbsp; H Auto trim</div>
+</div>
+<nav hidden><button id="mouse">M · MOUSE</button><button id="view">C · VIEW</button><button id="pause">Ⅱ</button></nav>
+<button id="audio">♪ ON</button>
+<script src="vendor/three.min.js"></script>
+<script src="src/course.js"></script>
+<script src="src/flight.js"></script>
+<script src="src/sound.js"></script>
+<script src="src/scenery.js"></script>
+<script src="src/aircraft.js"></script>
+<script src="src/render.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
