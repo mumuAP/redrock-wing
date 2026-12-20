@@ -65,6 +65,52 @@ function buildBiplane(){
   rod(plane,[-.08,-.52,4],[.08,-.52,4],.19,iron);
 }
 buildBiplane();
+const stearman=new T.Group();
+stearman.add(...plane.children.slice());plane.add(stearman);
+function buildMonoplane(hauler){
+  const hull=new T.Group();plane.add(hull);
+  const paint=hauler?0xffa612:0x0fbfc5,trim=hauler?0x921f23:0x10274d;
+  const span=hauler?7.55:6.25,h=hauler?1.21:.08;
+  ball(hull,0,0,.02,hauler?.93:.68,hauler?.96:.66,4.23,paint);
+  if(hauler){
+    box(hull,0,.19,.46,1.67,1.55,3.85,ivory);
+    box(hull,0,.72,.41,1.76,.67,3.07,trim);
+    for(let z=-1;z<=2;z++)box(hull,0,.68,z,1.8,.82,.099,paint);
+  }else{
+    ball(hull,0,.57,.28,.65,.63,1.53,new T.MeshPhongMaterial({color:0x163469,shininess:95}));
+    ball(hull,0,.86,.62,.5,.24,.97,0x297fa7);
+  }
+  rod(hull,[0,0,-3.72],[0,0,-2.75],hauler?.74:.5,trim);
+  ball(hull,0,0,-3.73,.35,.35,.57,paint);
+  for(const s of [-1,1]){
+    const wing=ball(hull,s*span*.49,h,-.36,span*.54,.163,hauler?1.07:1.39,paint);
+    wing.rotation.y=hauler?0:-s*.19;
+    const z=hauler?-.36:.29;
+    ball(hull,s*span*.9,h,z,span*.135,.18,.96,trim);
+    for(const k of [.65,.72])ball(hull,s*span*k,h+.052,z,.155,.151,hauler?1.01:1.29,ivory);
+    if(hauler)rod(hull,[s*.67,-.4,.32],[s*5,h,-.22],.07,trim);
+    const flap=box(hull,s*3.38,h,z+.91,3.55,.091,.37,trim);
+    ailerons.push({flap,s});
+    const light=s<0?0xff1027:0x08ffb2;
+    ball(hull,s*span,h+.08,z,.18,.14,.24,flat(light));
+    tips.push(glow(hull,s*span,h+.13,z+.27,2.5,light));
+    rod(hull,[s*.54,-.34,-.65],[s*1.06,-1.57,-1.48],.089,trim);
+    rod(hull,[s*.89,-1.57,-1.48],[s*1.23,-1.57,-1.48],.43,iron);
+    rod(hull,[s*.52,.46,-2.57],[s*.23,.32,3.71],.089,ivory);
+    ball(hull,s*1.13,.04,3.3,1.29,.11,.7,trim);
+    ball(hull,s*1.3,.08,3.3,.7,.1,.63,paint);
+  }
+  ball(hull,0,.68,3.41,.14,1.16,.78,trim).rotation.x=.37;
+  ball(hull,0,1.14,3.5,.154,.14,.76,paint);
+  rod(hull,[0,-.04,3.9],[0,-.52,4],.08,iron);
+  rod(hull,[-.08,-.52,4],[.08,-.52,4],.19,iron);
+  box(hull,0,hauler?1.32:1,1.14,.9,.18,.15,trim);
+  for(let i=-2;i<=2;i++)ball(hull,i*.167,hauler?1.34:1.02,1.24,.073,.056,.045,flat(0x82fff1));
+  glow(hull,0,hauler?1.35:1.02,1.29,1.59,0x23fdff);
+  return hull;
+}
+const hangarModels=[stearman,buildMonoplane(false),buildMonoplane(true)];
+const wingTanks=[-1,1].map(s=>ball(plane,s*6,0,0,.23,.24,1.24,ivory));
 const prop=new T.Group();plane.add(prop);prop.position.z=-3.69;
 ball(prop,0,0,0,.136,1.62,.048,iron);
 for(const s of [-1,1]) ball(prop,0,s*1.49,0,.096,.18,.05,gold);
@@ -145,10 +191,12 @@ function buildCockpit(){
     for(let j=0;j<4;j++) ball(cockpit,s*(.665+j*.045),-.32-j*.016,-.901,.007,.007,.005,0xbd9063);
     box(cockpit,s*.81,-.16,-1.16,.67,.051,.28,red);
   }
+  const roofStart=cockpit.children.length;
   box(cockpit,0,.6,-1.17,2.8,.093,.4,iron);
   rod(cockpit,[-1.4,.55,-1.37],[1.4,.55,-1.37],.009,0xba773d);
   for(let k=-8;k<=8;k++) box(cockpit,k*.16,.551,-1.16,.01,.008,.37,gunmetal);
-  ball(cockpit,0,-.361,-1.7,.56,.24,.62,red);
+  cockpit.userData.roof=cockpit.children.slice(roofStart);
+  cockpit.userData.nose=ball(cockpit,0,-.361,-1.7,.56,.24,.62,red);
   box(cockpit,-.68,-.462,-.878,.154,.15,.096,leather);
   rod(throttleArm,[0,0,0],[-.026,.181,0],.013,0xc7a775);
   ball(throttleArm,-.026,.184,0,.042,.04,.039,red);

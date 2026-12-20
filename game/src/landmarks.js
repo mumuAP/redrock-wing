@@ -2,15 +2,15 @@
 const channel=new T.BufferGeometry();
 channel.setAttribute('position',new T.Float32BufferAttribute(stream,3));
 channel.setAttribute('uv',new T.Float32BufferAttribute(flowUV,2));
-const waterTime={value:0};
+const waterTime={value:0},riverNight={value:0};
 mesh(scene,channel,new T.ShaderMaterial({
-  side:T.DoubleSide,uniforms:{time:waterTime},
+  side:T.DoubleSide,uniforms:{time:waterTime,night:riverNight},
   vertexShader:`varying vec3 world;varying float edge;
   void main(){
     world=position;edge=uv.x;
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
   }`,
-  fragmentShader:`varying vec3 world;varying float edge;uniform float time;
+  fragmentShader:`varying vec3 world;varying float edge;uniform float time,night;
   float hash(vec2 p){
     vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
     q+=dot(q,q.yzx+33.33);
@@ -36,7 +36,8 @@ mesh(scene,channel,new T.ShaderMaterial({
     tint*=1.-.28*exp(-.0016*pow(abs(uv.y+1064.),2.));
     tint*=1.-.44*smoothstep(.93,1.,abs(edge));
     float haze=1.-exp(-dot(world-cameraPosition,world-cameraPosition)*.0000019);
-    gl_FragColor=vec4(mix(tint,vec3(1.,.7,.48),haze),1.);
+    tint=mix(tint,tint.bgr*vec3(.21,.49,.65)+vec3(.02,.07,.25),night);
+    gl_FragColor=vec4(mix(tint,mix(vec3(1.,.7,.48),vec3(.3,.35,.63),night),haze),1.);
   }`
 }));
 

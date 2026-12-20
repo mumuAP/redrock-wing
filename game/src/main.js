@@ -10,17 +10,23 @@ function resize(){
 window.addEventListener('resize',resize);resize();
 function showMenu(tag,title,info,action){
   $('#menu').classList.toggle('won',f.mode==='won');
+  $('#menu').classList.toggle('title',f.mode==='title');
+  $('#next').hidden=f.mode!=='won';
+  $('#hangar').hidden=f.mode==='title';
   $('#tag').textContent=tag;$('h1').innerHTML=title;
   $('#info').innerHTML=info;$('#launch').textContent=action+'   ▶';
   $('#menu').hidden=false;$('nav').hidden=true;
   keys.clear();
 }
-f.mode='title';
-showMenu('✦  CANYON AIR RACES   /   07','REDROCK<br><span>WING</span>',
-  'Thread ten gates. Land on the mesa.<br>Hit dead center to build your score.','Start');
+function openHangar(){
+  selectRoute(routeIndex);displayHangar();
+}
+$('#hangar').onclick=openHangar;
+$('#next').onclick=()=>{selectRoute((routeIndex+1)%4);displayHangar()};
+openHangar();
 function launch(resume=false){
   startSound();keys.clear();stickX=stickY=0;
-  if(resume) f.mode='flight';else f=newFlight();
+  if(resume) f.mode='flight';else{selectRoute(routeIndex);f=newFlight();lastThunder=-1}
   $('#menu').hidden=true;$('nav').hidden=false;
   $('nav').classList.toggle('inside',f.cockpit);
 }
@@ -29,7 +35,7 @@ function pause(){
   if(f.mode!=='flight') return;
   f.mode='paused';
   showMenu('GATE '+pad(f.count+1)+'  /  '+clockText(f.time),'ON<br><span>HOLD</span>',
-    'H toggles automatic trim. Aim for the center.<br>After gate 10, cut power to 20% and level out.','Resume');
+    endless()?'Each gate restores fuel. Correct the increasing drift.':'After the last ring, use F for LDG flaps.<br>Set '+approachThrottle()+'% power and follow the ILS.','Resume');
 }
 function toggleMouse(){
   mouseMode=!mouseMode;stickX=stickY=0;
@@ -58,15 +64,16 @@ glass.onclick=boost;
 const keyName=e=>e.code.startsWith('Key')?e.code.slice(3).toLowerCase():e.key;
 addEventListener('keydown',e=>{
   const k=keyName(e);
-  if(!['w','a','s','d','q','e','c','r','m','p','h','b','Control','Shift',' ','Enter','Escape'].includes(k)) return;
+  if(!['w','a','s','d','q','e','c','r','m','p','h','f','b','Control','Shift',' ','Enter','Escape'].includes(k)) return;
   e.preventDefault();if(e.repeat) return;
   keys.add(k);
   if(k==='Enter' && !$('#menu').hidden) launch(f.mode==='paused');
   if(k==='r') launch();
   if(k==='c') toggleView();
+  if(k==='f') cycleFlaps();
   if(k==='p'||k==='Escape') pause();
   if(k==='m') toggleMouse();
-  if(k==='h'){assist=!assist;f.notice=assist?'AUTO TRIM':'MANUAL';f.flash=2}
+  if(k==='h'&&f.mode==='flight'){assist=!assist;f.notice=assist?'AUTO TRIM':'MANUAL';f.flash=2}
   if(k===' ') boost();
 });
 addEventListener('keyup',e=>keys.delete(keyName(e)));

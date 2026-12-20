@@ -26,7 +26,27 @@ nav.inside{bottom:auto;top:4%;right:10%}
 nav.inside button{padding:.8em .85em;letter-spacing:.065em}
 #menu.won #help{display:none}
 #menu.won #info{background:#100f21a6;border-left:3px solid #ffb53a;padding:1.2vw 2vw;border-radius:5px}
-#menu.won h1{font-size:6.4vw}
+#menu.won h1{font-size:5.15vw}
+#menu.won strong{font-size:1.84vw}
+#menu.won small{font-size:.96vw;letter-spacing:.14em}
+.strip,.record{font:bold 1vw Consolas,monospace;color:#89ffea;letter-spacing:.06em;margin-top:1vw}
+#menu.title h1{font-size:4vw;white-space:nowrap;margin:.43em 0}
+#menu.title #info{width:36vw}
+#menu.title{padding-left:4.7vw;background:linear-gradient(90deg,#120e22f5,#15152ad9 31%,transparent 64%)}
+.selector,.actions{display:flex;align-items:center;gap:.65vw}
+.selector{background:#0e2036c9;border:1px solid #fffcda54;border-radius:7px;justify-content:space-between}
+.selector button{font-size:2vw;line-height:1.25;padding:0 .58em;border:none;background:transparent;color:#ffbd4b}
+.selector button:hover{color:white;background:#ffffff22}
+.brief{font-size:1.03vw;color:#e8e4da;line-height:1.5;margin-top:.45vw}
+.record{margin:.4vw 0 1.08vw}
+#mods{display:grid;grid-template-columns:repeat(3,1fr);gap:.35vw;margin-top:.76vw}
+#mods button{padding:.6vw .2vw;font-size:.94vw;letter-spacing:0}
+#mods button[aria-pressed=true]{color:#102130;background:#7fead5}
+.actions button{white-space:nowrap}
+#menu.title #launch{margin:1.2vw 0}
+#menu.title #help{font-size:.97vw;line-height:1.65}
+@media(max-aspect-ratio: 4/3){#menu.title #info{width:43vw;max-width:43vw}.brief,#mods button{font-size:1.2vw}}
+@media(min-aspect-ratio: 2/1){#menu{overflow:auto;justify-content:start;padding-top:1vw}}
 #tag,small,#help{font-family:Consolas,monospace}
 #audio{position:absolute;top:4%;right:3%}
 section{display:grid;grid-template-columns:1fr 1fr;gap:1vw 3vw}
@@ -38,20 +58,25 @@ strong{display:block;font:bold italic 2.35vw Arial}
 <canvas id="hud"></canvas>
 <div id="menu">
   <div id="tag"></div><h1></h1><div id="info"></div>
-  <button id="launch">Start &nbsp; ▶</button>
-  <div id="help">W/S Pitch &nbsp; A/D Roll &nbsp; Q/E Yaw &nbsp; C View<br>Shift/Ctrl Throttle &nbsp; Space Boost &nbsp; R Restart<br>M Mouse &nbsp; P Pause &nbsp; B Brake &nbsp; H Auto trim</div>
+  <div class="actions"><button id="launch">Start</button><button id="next" hidden>Next Sortie</button><button id="hangar" hidden>Hangar</button></div>
+  <div id="help">W/S Pitch &nbsp; A/D Roll &nbsp; Q/E Yaw &nbsp; C View<br>Shift/Ctrl Throttle &nbsp; Space Boost &nbsp; R Restart<br>F Flaps &nbsp; M Mouse &nbsp; P Pause &nbsp; B Brake &nbsp; H Trim</div>
 </div>
 <nav hidden><button id="mouse">M · MOUSE</button><button id="view">C · VIEW</button><button id="pause">Ⅱ</button></nav>
 <button id="audio">♪ ON</button>
 <script src="vendor/three.min.js"></script>
 <script src="src/course.js"></script>
+<script src="src/routes.js"></script>
+<script src="src/campaign.js"></script>
+<script src="src/hangar.js"></script>
 <script src="src/flight.js"></script>
 <script src="src/sound.js"></script>
 <script src="src/scenery.js"></script>
 <script src="src/landmarks.js"></script>
 <script src="src/airfield.js"></script>
 <script src="src/aircraft.js"></script>
+<script src="src/weather.js"></script>
 <script src="src/render.js"></script>
+<script src="src/avionics.js"></script>
 <script src="src/hud.js"></script>
 <script src="src/main.js"></script>
 </body>

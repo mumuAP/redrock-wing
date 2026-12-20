@@ -2,7 +2,7 @@ const renderer=new T.WebGLRenderer({canvas:document.querySelector('#scene'),anti
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=T.PCFSoftShadowMap;
 plane.traverse(part=>{if(part.isMesh && !part.material.transparent)part.castShadow=true});
-const rings=gates.map(g=>{
+const rings=sunsetGates.slice(0,2).map(g=>{
   const ring=new T.Group();ring.position.set(g.x,g.y,-g.d);scene.add(ring);
   for(const [r,t,color] of [[22,1.18,0xf58313],[22,.69,0xffeb39],[22,.31,0xffffc5]]){
     mesh(ring,new T.TorusGeometry(r,t,10,88),flat(color),0,0,t===1.18?0:t===.69?.8:1.28);
@@ -45,7 +45,7 @@ for(const side of [-1,1]){
 function drawSmoke(t,show){
   for(const {ribbon,side,verts,history} of smoke){
     ribbon.visible=show;
-    const tip=plane.localToWorld(new V(side*6.65,1.47,-.95));
+    const tip=plane.localToWorld(new V(side*airframe.span,airframe.tip,[-.95,.29,-.36][craftIndex]));
     if(!show || history[0]?.distanceTo(tip)>9) history.length=0;
     if(!show) continue;
     if(!history.length || history[0].distanceTo(tip)>.48) history.unshift(tip);
@@ -82,9 +82,16 @@ function renderWorld(t){
   plane.position.set(f.x,f.y,-f.d);
   plane.rotation.set(f.pitch,-f.yaw,-f.bank,'YXZ');
   plane.visible=!inside;cockpit.visible=inside;
+  hangarModels.forEach((o,i)=>o.visible=i===craftIndex);
+  wingTanks.forEach((o,i)=>{
+    o.visible=loadout().includes(2);
+    o.position.set((i?1:-1)*(airframe.span-.51),airframe.tip-.17,[-1.25,.29,-.36][craftIndex]);
+  });
+  cockpit.userData.roof.forEach(o=>o.visible=craftIndex!==1);
+  cockpit.userData.nose.material.color.setHex([red,0x0fbfc5,0xffa612][craftIndex]);
   prop.rotation.z=t*(parked?0:38+f.throttle*64);
   outerDisc.visible=!parked;
-  ailerons.forEach(({flap,s})=>flap.rotation.x=-s*f.bank*.58);
+  ailerons.forEach(({flap,s})=>flap.rotation.x=-s*f.bank*.58+f.flaps*.22);
   tips.forEach(o=>o.material.opacity=.92+.08*Math.cos(t*6));
   const settle=clamp(f.rollout/2.9,0,1);
   if(settle>0){
@@ -92,9 +99,16 @@ function renderWorld(t){
     plane.position.y=94+.43+1.57*Math.cos(plane.rotation.x)-1.48*Math.sin(plane.rotation.x);
   }
   rings.forEach(({ring,arrows},i)=>{
-    ring.visible=title?i===3:i===f.count || (i===f.count+1 && target().d-f.d<95);
+    const g=title?gates.find(o=>o.d>920):gateAhead(i);
+    ring.visible=!!g && (i===0 || (!title && target().d-f.d<95));
+    if(!ring.visible)return;
+    ring.position.set(g.x,g.y,-g.d);
+    const night=route().weather!=='sunset';
+    ring.children[0].material.color.setHex(night?0x356bfa:0xf58313);
+    ring.children[1].material.color.setHex(night?0x41f8ff:0xffeb39);
+    ring.children.forEach(o=>{if(o.isSprite)o.material.color.setHex(night?0x1697ff:0xff8505)});
     arrows.scale.setScalar(.97+.055*Math.sin(t*5));
-    arrows.visible=i===f.count;
+    arrows.visible=i===0&&!title;
   });
   const forward=new V(Math.sin(f.yaw),0,-Math.cos(f.yaw));
   const right=new V(Math.cos(f.yaw),0,Math.sin(f.yaw));
@@ -102,7 +116,7 @@ function renderWorld(t){
   if(title || parked){
     camera.position.add(new V(parked?-8:3.3,parked?3.9:4.8,parked?-12:14.5));
     camera.lookAt(plane.position);
-    camera.rotateY(title?.273:.23);camera.rotateX(title?.155:.095);
+    camera.rotateY(title?.273:.23);camera.rotateX(title?.155:.13);
   }else if(inside){
     camera.position.y+=1.12;
     camera.rotation.set(f.pitch-.045,-f.yaw,-f.bank*.83,'YXZ');
@@ -118,5 +132,6 @@ function renderWorld(t){
   drawSmoke(t,!inside && !parked && f.mode!=='taxi');
   animateCanyon(t);
   updateAirfield(t);
+  paintWeather(t);
   renderer.render(scene,camera);
 }

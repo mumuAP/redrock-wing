@@ -1,5 +1,5 @@
 // Local aviation frame: x east, y metres above river, d distance north.
-const gates = [
+const sunsetGates = [
   [34,104,240],[98,120,480],[45,88,720],[-54,76,965],
   [-105,112,1210],[-34,144,1460],[62,123,1710],
   [81,98,1950],[12,138,2210],[0,126,2460]

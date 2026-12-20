@@ -31,26 +31,27 @@ function compass(){
   ctx.fillStyle=amber;ctx.fillRect(638,22,4,19);
 }
 function guide(){
-  const g=target(),final=f.count===10;
+  const g=target(),final=finalLeg();
   const p=new V(g.x,g.y,-g.d).project(camera);
   const x=clamp(640+p.x*640,180,1100),y=clamp(360-p.y*360,120,570);
   const dist=Math.max(0,Math.round(g.d-f.d));
   if(dist>35){
-    const ty=Math.max(114,y-Math.min(220,32+14700/dist));
+    const ty=Math.max(f.d>=2180?163:114,y-Math.min(220,32+14700/dist));
     plate(x-59,ty-22,118,32);
     textAt((final?'36':pad(f.count+1))+' · '+dist+'m',x,ty,16,amber);
     ctx.save();ctx.translate(x,ty+16);ctx.rotate(pi/4);
     ctx.fillStyle=amber;ctx.fillRect(-5,-5,10,10);ctx.restore();
   }
-  if(f.flash>0 || final || f.speed<23){
-    const y=f.cockpit?433:596;
+  if(f.flash>0 || final || f.stall){
+    const y=f.cockpit?410:645;
     plate(440,y,400,42);
-    textAt(f.speed<23?'STALL  /  ADD POWER':final?(f.speed>36?'CUT THROTTLE  •  48–68 KTS':'RWY 36  •  LEVEL WINGS'):f.notice,640,y+28,19,amber);
+    const advice=f.speed>36||f.flaps!==2?'LDG FLAPS  •  THR '+approachThrottle()+'%':'RWY 36  •  LEVEL WINGS';
+    textAt(f.stall?'STALL  /  LOWER NOSE + POWER':f.bounceTime>0?f.notice:final?advice:f.notice,640,y+28,18,amber);
   }
   if(final){
-    plate(1010,426,232,44);
+    plate(38,422,220,37);
     const offset=Math.round(Math.abs(f.x));
-    textAt((offset<2?'ON AXIS':offset+'m '+(f.x>0?'RIGHT':'LEFT'))+'  '+(-f.sink).toFixed(1)+'m/s',1126,454,17,f.sink>5?amber:mint);
+    textAt((offset<2?'ON AXIS':offset+'m '+(f.x>0?'RIGHT':'LEFT'))+'  '+(-f.sink).toFixed(1)+'m/s',148,447,16,f.sink>5?amber:mint);
   }
 }
 function windshield(){
@@ -78,11 +79,14 @@ function drawHUD(){
   compass();
   instrument(98,'SPD',Math.round(f.speed*1.944),'KTS');
   instrument(1182,'ALT',Math.round(f.y*3.281),'FT');
+  ctx.save();
+  if(f.cockpit)ctx.translate(0,-22);
   plate(38,28,270,82);
-  textAt('RINGS '+pad(f.count)+'/10',55,58,22,amber,'left');
+  textAt('RINGS '+pad(f.count)+'/'+(endless()?'∞':gates.length),55,58,22,amber,'left');
   textAt('×'+f.combo+' COMBO',289,58,16,mint,'right');
   textAt('SCORE '+String(f.score).padStart(5,'0'),55,91,18,white,'left');
-  textAt(clockText(f.time),289,91,16,white,'right');
+  textAt(endless()?milesFlown().toFixed(2)+' km':clockText(f.time),289,91,16,white,'right');
+  ctx.restore();
   ctx.save();
   const rows=[['THR',f.throttle,amber],['FUEL',f.fuel/100,mint],['BOOST',f.boost,'#93d7ff']];
   if(f.cockpit){
@@ -106,6 +110,6 @@ function drawHUD(){
     plate(971,126,271,38);
     textAt((assist?'TRIM':'MANUAL  ×1.5')+(mouseMode?'  •  MOUSE':''),1106,151,16,mint);
   }
-  if(f.mode==='flight') guide();
+  if(f.mode==='flight'){guide();flightTelemetry()}
   else textAt('TOUCHDOWN   /   '+f.grade,640,160,24);
 }
