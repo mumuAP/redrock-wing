@@ -43,9 +43,19 @@ function buildStation(p){
     box(hut,5*s,5,7.1,.38,4.2,.25,0x5b321b);
   }
   box(hut,0,3.6,6.8,3.2,7,.4,0x44221b);
+  ball(hut,0,8,7.7,.72,.94,.72,flat(0xfff4a7));glow(hut,0,8,8,10,0xffab33);
+  const mill=cluster(group,p.side*6,0,-31),rotor=cluster(mill,0,21,1);
+  for(const s of [-1,1])rod(mill,[s*4,0,0],[s*.5,21,0],.72,0x522b21);
+  for(let i=1;i<=3;i++)box(mill,0,i*5,0,9-i*1.5,.73,.76,0x65311f);
+  for(let i=0;i<4;i++){
+    const blade=cluster(rotor);blade.rotation.z=i*pi/2;
+    box(blade,0,5,0,.6,11,.62,0x5b3321);
+    for(let j=0;j<5;j++)box(blade,1,4+j*1.36,0,2.3,1.18,.4,j===4?0xa7351d:0xffd187);
+  }
+  ball(rotor,0,0,.6,1.45,1.45,.8,0x73341f);
   const flare=cluster(group,p.side*26,1,9);
   glow(flare,0,2,0,29,0xff5500);
-  return {group,flare,puffs:plume(flare,29,0xff4b00)};
+  return {group,flare,rotor,puffs:plume(flare,29,0xff4b00)};
 }
 const flameTexture=canvasMap(128,192,c=>{
   const gradient=c.createLinearGradient(0,0,0,192);
@@ -80,10 +90,11 @@ function buildFire(p){
 }
 const stations=outposts.map(buildStation),wildfires=burns.map(buildFire);
 function animateSites(t){
-  stations.forEach(({group,flare,puffs},i)=>{
+  stations.forEach(({group,flare,rotor,puffs},i)=>{
     group.visible=route().job==='mail'&&Math.abs(f.d-outposts[i].d)<990;
     if(!group.visible)return;
     flare.visible=!marked(i);
+    rotor.rotation.z=t*.44+i;
     driftSmoke(puffs,t,76,0xff6806,f.windX,.98);
   });
   wildfires.forEach(({group,flames,tongues,embers,puffs},i)=>{
@@ -128,9 +139,11 @@ const packages=outposts.map(buildParcel);
 const spray=plume(scene,58,0xe4ffff);
 const waterFan=cluster(scene);
 const dropletsMist=plume(waterFan,158,0xc3f7ff);
+const steam=plume(waterFan,25,0xf0feff);
+const sparks=Array.from({length:38},(_,i)=>glow(waterFan,0,0,0,3,i%2?0xff4706:0xffad17));
 const streamers=Array.from({length:14},(_,i)=>{
   const geom=new T.PlaneGeometry(1,1,1,23);
-  const mat=new T.MeshBasicMaterial({color:i%3?0x50bbff:0xc5faff,transparent:true,opacity:.32,
+  const mat=new T.MeshBasicMaterial({color:i%3?0x58bfff:0xd5fbff,transparent:true,opacity:.41,
     side:T.DoubleSide,depthWrite:false});
   const sheet=mesh(waterFan,geom,mat);sheet.frustumCulled=false;
   return geom.attributes.position;
@@ -138,9 +151,32 @@ const streamers=Array.from({length:14},(_,i)=>{
 function animateWater(a){
   waterFan.visible=true;
   const age=f.time-a.start;
+  // The pressurised outer spray reaches the canopy ahead of the heavy sheet.
+  const p=burns[a.i],travel=Math.hypot(a.endD-a.d,a.endX-a.x)/180;
+  const hit=age-travel,side=p.side;
+  const contact=new V(a.endX+a.dx-side*12,p.y+13,-a.endD-a.dd+4);
+  const hot=hit>0&&Math.hypot(contact.x-p.x,contact.z+p.d)<31;
+  steam.forEach((o,i)=>{
+    o.visible=hot;if(!hot)return;
+    const u=(hit*.85+.619*i)%1;
+    o.position.copy(contact).add(new V(Math.sin(8*i)*10+f.windX*u-7*side,28*u,Math.cos(3*i)*9));
+    o.scale.setScalar(12+u*16);o.material.opacity=(1-u*u)*.57;
+  });
+  sparks.forEach((o,i)=>{
+    o.visible=hot;if(!hot)return;
+    const u=(hit*1.31+.718*i)%1;
+    o.position.copy(contact).add(new V(Math.sin(i*3)*u*38,64*u-26*u*u,Math.cos(i*5)*u*36));
+    o.scale.set(1.85,6.4,1);o.material.rotation=-.75*Math.sin(i*3);o.material.opacity=1-u*u;
+  });
   // A continuous dump trails the release point. Each ribbon peels away
   // from the tank at a different angle and breaks up into spray.
   function point(k,s){
+    if(k*side>.32){
+      const q=clamp((age-s*dischargeTime)/travel,0,1),width=(k*side-.7)*q;
+      return [mix(f.x,contact.x,q)+width*23+Math.sin(13*q+k)*q,
+        mix(f.y-1.8,contact.y,q)-q*(1-q)*59+width*12,
+        mix(-f.d,contact.z,q)+width*16];
+    }
     const delay=s*dischargeTime,dt=clamp(age-delay,0,a.duration),u=dt/a.duration;
     const pos=dropPosition(a,a.start+dt);
     const drift=1-u;
@@ -155,7 +191,7 @@ function animateWater(a){
   streamers.forEach((attr,i)=>{
     for(let j=0;j<24;j++){
       const p=point(i/7-1,j/23*length);
-      attr.setXYZ(j*2,...p);attr.setXYZ(j*2+1,p[0]+.74+j*.016,p[1]+.36,p[2]);
+      attr.setXYZ(j*2,...p);attr.setXYZ(j*2+1,p[0]+1.3+j*.019,p[1]+.52,p[2]);
     }
     attr.needsUpdate=true;
   });

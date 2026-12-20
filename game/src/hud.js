@@ -62,6 +62,20 @@ function windshield(){
   }
   ctx.beginPath();ctx.moveTo(155,92);ctx.lineTo(1125,92);ctx.lineTo(882,465);ctx.lineTo(398,465);ctx.closePath();
   ctx.fillStyle=sheen;ctx.fill();
+  ctx.save();ctx.clip();
+  const edge=ctx.createLinearGradient(0,90,0,415);
+  edge.addColorStop(0,'#fff5d28a');edge.addColorStop(.5,'#bbfbff31');edge.addColorStop(1,'#eaffff08');
+  ctx.strokeStyle=edge;ctx.shadowColor='#fff7c6';ctx.shadowBlur=6;ctx.lineWidth=3;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(173,100);ctx.quadraticCurveTo(628,91,1107,100);
+  ctx.lineTo(922,395);ctx.moveTo(173,100);ctx.lineTo(360,395);
+  ctx.lineWidth=1.3;ctx.stroke();
+  if(route().weather==='sunset'){
+    ctx.translate(62*f.yaw,0);ctx.transform(1,0,-.58,1,0,0);
+    for(const [x,w] of [[513,3],[523,29],[1010,6],[1021,53]]){
+      ctx.fillStyle='#ffeac016';ctx.fillRect(x,90,w,340);
+    }
+  }
+  ctx.restore();
   const direction=new V(Math.sin(f.yaw)*Math.cos(f.pitch),-f.sink/f.speed,-Math.cos(f.yaw)*Math.cos(f.pitch));
   const pos=direction.multiplyScalar(600).add(camera.position).project(camera);
   ctx.translate(640+640*pos.x,360-360*pos.y);
@@ -105,7 +119,7 @@ function drawHUD(){
   ctx.clearRect(0,0,1280,720);
   $('#release').hidden=true;
   if(f.mode!=='flight' && f.mode!=='taxi') return;
-  if(f.cockpit) windshield();
+  if(f.cockpit){windshield();annunciators()}
   compass();
   instrument(98,'SPD',Math.round(f.speed*1.944),'KTS');
   instrument(1182,'ALT',Math.round(f.y*3.281),'FT');

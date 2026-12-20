@@ -34,7 +34,8 @@ function buildTower(){
   mesh(control,new T.CylinderGeometry(3,12,4,4),0xba331d,0,29,0).rotation.y=pi/4;
   rod(control,[0,30,0],[0,35,0],.23,beam);
   ball(control,0,35,0,.69,.69,.69,flat(0xff3319));
-  glow(control,0,35,0,7,0xff3a14);
+  for(const s of [-1,1])glow(control,0,25,s*6.5,15,0xffa835).material.opacity=.42;
+  control.userData.beacon=glow(control,0,35,0,10,0xff3a14);
 }
 buildTower();
 const windsock=new T.Group();scene.add(windsock);
@@ -83,6 +84,7 @@ const contacts=[[-1.06,-1.57,-1.48],[1.06,-1.57,-1.48],[0,-.52,4],[0,-.22,0]].ma
   return {spot,axle:new V(...axle)};
 });
 function updateAirfield(t){
+  control.userData.beacon.material.opacity=.22+.78*Math.pow(.5+.5*Math.cos(t*5.24),5);
   const nearby=f.d>1720;
   fieldLights.visible=control.visible=windsock.visible=nearby;
   airportPole.visible=nearby;

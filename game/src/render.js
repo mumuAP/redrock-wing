@@ -2,6 +2,17 @@ const renderer=new T.WebGLRenderer({canvas:document.querySelector('#scene'),anti
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=T.PCFSoftShadowMap;
 plane.traverse(part=>{if(part.isMesh && !part.material.transparent)part.castShadow=true});
+const rimLight={value:0};
+plane.traverse(part=>{
+  if(!part.material?.isMeshPhongMaterial)return;
+  part.material.onBeforeCompile=shader=>{
+    shader.uniforms.rimLight=rimLight;
+    shader.fragmentShader='uniform float rimLight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      float rim=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
+      outgoingLight+=vec3(.31,.74,1.)*rim*rimLight;
+      #include <opaque_fragment>`);
+  };
+});
 const rings=sunsetGates.slice(0,2).map(g=>{
   const ring=new T.Group();ring.position.set(g.x,g.y,-g.d);scene.add(ring);
   for(const [r,t,color] of [[22,1.18,0xf58313],[22,.69,0xffeb39],[22,.31,0xffffc5]]){

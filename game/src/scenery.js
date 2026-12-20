@@ -165,7 +165,8 @@ for(const side of [-1,1]){
 box(scene,0,-3,-1700,3600,4,5000,flat(0xc05a34));
 const stream=[],flowUV=[];
 function bank(d,s){
-  return river(d)+s*(48+6*Math.cos(d*.016)+2.6*Math.sin(d*.113+s)+Math.cos(d*.37));
+  const basin=s>0?29*Math.exp(-(((d-1001)/30)**2)):0;
+  return river(d)+s*(48+6*Math.cos(d*.016)+2.6*Math.sin(d*.113+s)+Math.cos(d*.37))+basin;
 }
 for(let d=-400;d<4000;d+=8){
   const z=-d,x=river(d),u=river(d+8);
@@ -201,6 +202,11 @@ for(const side of [-1,1]) for(let j=0;j<=24;j++){
 cliffs(mesa,true);
 box(scene,0,90,-2892,150,7,504,flat(0xe27b41));
 for(let i=0;i<65;i++) pine((i%2?1:-1)*(43+rand()*27),93,-2650-rand()*470,6+rand()*10);
+// A projecting shoulder feeds the cataract. Keep the downstream terrain seed.
+const downstreamSeed=seed;
+butte(84,-1045,69,14,107,24);
+for(let i=0;i<12;i++)pine(36+rand()*55,108,-1048+rand()*11,5+rand()*9);
+seed=downstreamSeed;
 const rocks=new T.BufferGeometry();
 rocks.setAttribute('position',new T.Float32BufferAttribute(positions,3));
 rocks.setAttribute('color',new T.Float32BufferAttribute(colours,3));

@@ -35,6 +35,9 @@ mesh(scene,channel,new T.ShaderMaterial({
     tint+=vec3(1.,.87,.54)*shine*(band+.12);
     tint*=1.-.28*exp(-.0016*pow(abs(uv.y+1064.),2.));
     tint*=1.-.44*smoothstep(.93,1.,abs(edge));
+    float pool=length((world.xz+vec2(24.,1001.))*vec2(.72,1.));
+    float wash=smoothstep(.47,.94,ripple+.19*sin(pool*.87-time*5.));
+    tint=mix(tint,vec3(.81,1.,1.),(1.-smoothstep(8.,40.,pool))*(.24+.74*wash));
     float haze=1.-exp(-dot(world-cameraPosition,world-cameraPosition)*.0000019);
     tint=mix(tint,tint.bgr*vec3(.21,.49,.65)+vec3(.02,.07,.25),night);
     gl_FragColor=vec4(mix(tint,mix(vec3(1.,.7,.48),vec3(.3,.35,.63),night),haze),1.);
@@ -108,6 +111,59 @@ function buildTrestle(){
   return bridge;
 }
 const crossing=buildTrestle();
+// Bend a continuous sheet over the lip, then stretch the foam in free fall.
+const cascade=new T.PlaneGeometry(1,1,30,36);
+for(let i=0;i<cascade.attributes.position.count;i++){
+  const a=cascade.attributes.uv.getX(i)-.5,u=1-cascade.attributes.uv.getY(i);
+  cascade.attributes.position.setXYZ(i,24-47*u+a*(26+9*u),110-110*u*u,-1045-a*15+58*u-14*u*u);
+}
+const falls=mesh(scene,cascade,new T.ShaderMaterial({
+  side:T.DoubleSide,transparent:true,depthWrite:false,uniforms:{time:waterTime,night:riverNight},
+  vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 st;uniform float time,night;
+  void main(){
+    float y=st.y+time*.44,x=st.x+.014*sin(31.*y+st.x*17.)+.013*sin(st.y*12.+time);
+    float line=sin(131.*x+sin(y*9.))*.09+sin(48.*x+sin(y*15.))*.16+sin(353.*x+y*14.)*.05;
+    float foam=smoothstep(.14,.9,.57+line+.14*sin(41.*y+sin(37.*x))+.15*pow(1.-st.y,3.));
+    float edge=smoothstep(.0,.16,min(x,1.-x)+.08*line);
+    vec3 col=mix(vec3(.24,.65,.78),vec3(1.,1.,.98),foam);
+    gl_FragColor=vec4(col*mix(vec3(1.),vec3(.41,.61,.96),night),edge*(.68+.32*foam));
+  }`
+}));
+const foamCloud=Array.from({length:44},()=>{
+  const mist=new T.Sprite(new T.SpriteMaterial({map:halo,transparent:true,depthWrite:false}));
+  scene.add(mist);return mist;
+});
+function cascadeMist(t){
+  falls.visible=Math.abs(f.d-1020)<880;
+  foamCloud.forEach((o,i)=>{
+    o.visible=falls.visible;if(!o.visible)return;
+    const u=(t*.49+i*.618)%1;
+    o.position.set(-27-6*u+16*Math.cos(i),2+u*u*36,-991+Math.sin(i*4)*10+u*10);
+    o.scale.setScalar(15+u*21);o.material.opacity=(1-u*u)*.64;
+    if(i%4===0){
+      o.position.set(-31-u*11,1,-1001+24*u+Math.sin(i)*9);
+      o.scale.set(28+u*12,1.8,1);o.material.opacity=1-u;
+    }
+  });
+}
+const eagles=[[11,127,980],[4,137,1065],[87,155,1100],[-63,165,1190],[66,158,1810]].map(([x,y,d],i)=>{
+  const bird=new T.Group(),ink=flat(0x321925);scene.add(bird);
+  ball(bird,0,0,0,.54,.54,1.65,ink);
+  ball(bird,0,.06,1.4,.83,.26,.73,ink);
+  const wings=[-1,1].map(s=>{
+    const wing=new T.Group();bird.add(wing);
+    ball(wing,s*2.2,.46,0,2.64,.38,.97,ink).rotation.z=s*.23;
+    for(let k=0;k<5;k++)ball(wing,s*(4.5-k*.16),.84,.37*k-.52,1.54,.16,.24,ink).rotation.y=-s*(k-1)*.18;
+    return wing;
+  });
+  return t=>{
+    const a=t*.24+i*2.1+(i===2?.91:0);
+    bird.position.set(x+Math.cos(a)*29,y+Math.sin(a*2)*4,-d+Math.sin(a)*26);
+    bird.rotation.set(0,-a,.24*Math.sin(a),'YXZ');
+    wings.forEach((w,j)=>w.rotation.z=(j?1:-1)*(.18+.18*Math.sin(t*2.5+i)));
+  };
+});
 // A thin plane of sunlit dust in front of the far cliffs, behind nearby objects.
 const rays=mesh(scene,new T.PlaneGeometry(710,425),new T.ShaderMaterial({
   transparent:true,depthWrite:false,blending:T.AdditiveBlending,
@@ -138,6 +194,7 @@ for(let i=0;i<120;i++){
 }
 function animateCanyon(t){
   waterTime.value=t;
+  cascadeMist(t);eagles.forEach(orbit=>orbit(t));
   rays.position.copy(camera.position).add(new V(9,-108,-163));
   rays.visible=f.d<2510;
   gusts.visible=f.d<2540 && f.y<119;

@@ -9,7 +9,7 @@ const burns=[
   {x:-38,y:53,d:1738,side:-1},
   {x:59,y:61,d:2504,side:1}
 ];
-const dischargeTime=.94;
+const dischargeTime=1.28;
 function emptying(){
   const a=f.drops.at(-1);
   return a?.wet&&f.time-a.start<dischargeTime;

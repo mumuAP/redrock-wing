@@ -59,6 +59,21 @@ function drawMovingMap(){
   }
   ctx.restore();
 }
+function annunciators(){
+  const range=Math.max(38,2750-f.d);
+  const lock=!endless()&&f.d>=2180&&f.d<2680&&Math.abs(f.x/range)<.045&&Math.abs((f.y-94)/range-.094)<.035;
+  const lamps=[['ILS LOCK',mint,lock],['FLAPS '+['UP','T/O','LDG'][f.flaps],amber,f.flaps],
+    ['GEAR DN','#78ff86',true],['CARGO','#fffcf1',route().job==='mail']];
+  lamps.forEach(([label,color,on],i)=>{
+    const x=(i-1.5)*110;
+    ctx.save();ctx.translate(640+x,472+x*x*.00034);ctx.rotate(x*.00068);
+    ctx.beginPath();ctx.roundRect(-53,-11,106,22,5);
+    ctx.fillStyle='#0e1218';ctx.fill();ctx.strokeStyle='#a66d45';ctx.lineWidth=1.25;ctx.stroke();
+    if(on){ctx.shadowBlur=9;ctx.shadowColor=color}
+    ctx.fillStyle=on?color:'#485158';ctx.beginPath();ctx.arc(-41,0,4.2,0,tau);ctx.fill();
+    ctx.shadowBlur=on?4:0;textAt(label,7,4.5,13,on?color:'#88939e');ctx.restore();
+  });
+}
 function drawInstrumentLandingSystem(){
   if(endless()||f.d<2180||f.mode!=='flight')return;
   const range=Math.max(38,2750-f.d);

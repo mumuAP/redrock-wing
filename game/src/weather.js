@@ -133,11 +133,13 @@ function paintWeather(t){
   }
   sun.color.setHex(dark?0xabcaff:0xffeac3);sun.intensity=dark?1.68+flash*3:2.55;
   ambient.color.setHex(dark?0xb6c9ff:0xfff3ed);
-  ambient.groundColor.setHex(dark?0x5940a1:0xff9f81);
-  ambient.intensity=dark?1.21+flash:1.76;
+  rimLight.value=storm?.62+flash*.46:dark?.21:0;
+  ambient.groundColor.setHex(storm?0x6179be:dark?0x5940a1:0xff9f81);
+  ambient.intensity=storm?1.61+flash:dark?1.21:1.76;
   terrainSurfaces.forEach((o,i)=>{
     o.material.color.copy(terrainColors[i]);
     if(dark)o.material.color.multiply(new T.Color(storm?0x4e92f2:0x8763db)).multiplyScalar(.86+flash);
+    if(storm)o.material.color.addScalar(.074);
   });
   riverNight.value=dark?1:0;
 }
