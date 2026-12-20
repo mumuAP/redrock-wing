@@ -28,8 +28,8 @@ function engineSound(){
   const pulse=rpm/30+Math.sin(now*29)*1.3;
   engine.frequency.setTargetAtTime(pulse,now,.04);
   harmonic.frequency.setTargetAtTime(pulse*2+.9,now,.04);
-  drizzle.gain.setTargetAtTime(live&&routeIndex===1?.12:0,now,.1);
-  tire.gain.setTargetAtTime(f.mode==='taxi'?f.speed*.027:0,now,.08);
+  drizzle.gain.setTargetAtTime(live&&route().weather==='storm'?.12:0,now,.1);
+  tire.gain.setTargetAtTime(f.mode==='taxi'?f.speed*.027:live&&f.scooping?.43:0,now,.08);
   if(f.mode==='flight'&&f.stall&&now>alarmAt){alarmAt=now+.55;soundCue('alarm')}
   rumble.gain.setTargetAtTime(live?.18+f.throttle*.18:0,now,.08);
   wind.gain.setTargetAtTime(live?f.speed*.004:0,now,.08);

@@ -123,9 +123,14 @@ function renderWorld(t){
     blurDisc.rotation.z=t*(14+f.throttle*18);
     drawPanel();
   }else{
-    camera.position.addScaledVector(forward,-17).addScaledVector(right,-f.bank*1.8);
-    camera.position.y+=6.25-f.pitch*10;
-    camera.rotation.set(f.pitch*.67-.106,-f.yaw-f.bank*.059,-f.bank*.12,'YXZ');
+    const payload=f.drops.at(-1);
+    const age=payload?f.time-payload.start:10;
+    const follow=clamp(age*3.2,0,1)*clamp((2.7-age)/1.45,0,1);
+    const skim=route().job==='fire'?clamp((30-f.y)/14,0,1):0;
+    const pullback=follow*(payload?.wet?10:7)+skim*9;
+    camera.position.addScaledVector(forward,-17-pullback).addScaledVector(right,-f.bank*1.8);
+    camera.position.y+=6.25-f.pitch*10+pullback*.38;
+    camera.rotation.set(f.pitch*(.67-.53*follow)-.106-follow*(payload?.wet?.077:.052)-skim*.145,-f.yaw-f.bank*.059,-f.bank*.12,'YXZ');
   }
   sky.position.copy(camera.position);
   clouds.position.copy(camera.position);clouds.position.x+=Math.sin(t*.025)*65;
@@ -133,5 +138,6 @@ function renderWorld(t){
   animateCanyon(t);
   updateAirfield(t);
   paintWeather(t);
+  animateMissions();
   renderer.render(scene,camera);
 }

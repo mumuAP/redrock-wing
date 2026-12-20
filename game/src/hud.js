@@ -36,13 +36,13 @@ function guide(){
   const x=clamp(640+p.x*640,180,1100),y=clamp(360-p.y*360,120,570);
   const dist=Math.max(0,Math.round(g.d-f.d));
   if(dist>35){
-    const ty=Math.max(f.d>=2180?163:114,y-Math.min(220,32+14700/dist));
+    const ty=Math.max(f.d>=2180?153:114,y-Math.min(220,32+14700/dist));
     plate(x-59,ty-22,118,32);
     textAt((final?'36':pad(f.count+1))+' · '+dist+'m',x,ty,16,amber);
     ctx.save();ctx.translate(x,ty+16);ctx.rotate(pi/4);
     ctx.fillStyle=amber;ctx.fillRect(-5,-5,10,10);ctx.restore();
   }
-  if(f.flash>0 || final || f.stall){
+  if((f.flash>0&&!f.scooping&&f.time-(f.drops.at(-1)?.start??-5)>1.6) || final || f.stall){
     const y=f.cockpit?410:645;
     plate(440,y,400,42);
     const advice=f.speed>36||f.flaps!==2?'LDG FLAPS  •  THR '+approachThrottle()+'%':'RWY 36  •  LEVEL WINGS';
@@ -72,8 +72,38 @@ function windshield(){
   ctx.strokeStyle='#bbfff5d9';ctx.lineWidth=1.5;ctx.stroke();
   ctx.restore();
 }
+function missionHUD(){
+  const job=route().job,wet=job==='fire',w=releaseWindow();
+  if(!job)return;
+  const amount=wet?f.water:job==='mail'?f.cargo/3:f.hits/3;
+  const label=wet?'WATER':job==='mail'?'CARGO':'RELAY';
+  const qty=wet?Math.round(amount*100)+'%':Math.round(amount*3)+'/3';
+  const tint=wet?'#69dfff':amber;
+  if(f.cockpit){
+    plate(321,17,130,61);
+    textAt(label+' '+qty,386,44,15,tint);
+    ctx.fillStyle='#475b72';ctx.fillRect(336,55,100,6);
+    ctx.fillStyle=tint;ctx.fillRect(336,55,100*amount,6);
+  }else{
+    plate(38,548,178,36);
+    textAt(label,52,572,15,tint,'left');textAt(qty,200,572,16,white,'right');
+    ctx.fillStyle='#475b72';ctx.fillRect(115,562,39,8);
+    ctx.fillStyle=tint;ctx.fillRect(115,562,39*amount,8);
+  }
+  if(w){
+    const btn=$('#release');btn.hidden=false;
+    btn.textContent='X · '+(wet?'DROP WATER':'DROP READY')+'  '+(Math.abs(w.error)<13?'◎':w.error>0?'−'+Math.round(w.error)+'m':'LATE');
+  }
+  const a=f.drops.at(-1);
+  const status=f.scooping?'SCOOPING WATER':a&&!a.landed?
+    (wet?f.water>0?'DUMPING WATER':'WATER RELEASED':'CHUTE OPEN'):f.time<f.bonusUntil?f.bonus:'';
+  if(status){
+    plate(38,255,212,32);textAt(status,144,277,15,mint);
+  }
+}
 function drawHUD(){
   ctx.clearRect(0,0,1280,720);
+  $('#release').hidden=true;
   if(f.mode!=='flight' && f.mode!=='taxi') return;
   if(f.cockpit) windshield();
   compass();
@@ -110,6 +140,6 @@ function drawHUD(){
     plate(971,126,271,38);
     textAt((assist?'TRIM':'MANUAL  ×1.5')+(mouseMode?'  •  MOUSE':''),1106,151,16,mint);
   }
-  if(f.mode==='flight'){guide();flightTelemetry()}
+  if(f.mode==='flight'){guide();flightTelemetry();missionHUD()}
   else textAt('TOUCHDOWN   /   '+f.grade,640,160,24);
 }

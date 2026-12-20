@@ -1,7 +1,7 @@
 const keys = new Set();
 let mouseMode=false, stickX=0, stickY=0, assist=true;
 function newFlight(){
-  return {x:0,y:119,d:0,speed:49,throttle:.72,yaw:0,pitch:0,bank:0,time:0,
+  return {...missionState(),x:0,y:119,d:0,speed:49,throttle:.72,yaw:0,pitch:0,bank:0,time:0,
     fuel:100,boost:1,burst:0,count:0,combo:0,score:0,clean:0,notice:'',flash:0,
     cockpit:false,mode:'flight',rollout:0,grade:'',sink:0,manualGate:!assist,
     flaps:0,stall:false,aoa:0,gLoad:1,gamma:0,windX:0,windD:0,lift:0,sector:0,
@@ -34,6 +34,7 @@ function crossGate(g){
   f.manualGate=!assist;
   f.score+=points;
   logGateSplit();
+  recordEvent('gate');
   if(endless())advanceSector();
   f.notice=(bullseye?'BULLSEYE  ':'GATE  ')+ '+'+points;
   f.flash=1.4;
@@ -95,8 +96,9 @@ function brakeRollout(dt){
   }
 }
 function stepFlight(dt){
-  if(f.mode==='taxi')return brakeRollout(dt);
+  if(f.mode==='taxi'){recordSample();return brakeRollout(dt)}
   if(f.mode!=='flight') return;
+  recordSample();
   const held=k=>Number(keys.has(k));
   const g=target(), gap=Math.max(12,g.d-f.d), final=finalLeg();
   sampleWind();
@@ -131,6 +133,13 @@ function stepFlight(dt){
   f.y-=dt*f.sink;
   f.x+=(Math.sin(f.yaw)*Math.cos(f.gamma)*f.speed+f.windX)*dt;
   f.d+=(Math.cos(f.yaw)*Math.cos(f.gamma)*f.speed+f.windD)*dt;
+  advanceMission(dt);
+  for(const site of sites()){
+    if(!site.y||f.y>site.y+1.8)continue;
+    const edge=(route().job==='mail'?38:33)+Math.max(0,site.y-f.y)*.16;
+    if(Math.hypot(f.x-site.x,f.d-site.d)<edge)
+      return fail('RIDGE<br><span>STRIKE</span>','Climb above the ridge. Release over the river when the drop light comes on.');
+  }
   if(f.y>400) return fail('ABOVE<br><span>COURSE</span>','Keep the gold gates in sight below 1,300 feet.');
   const archRange=Math.hypot((f.x+91)/89,f.y/143);
   if(Math.abs(f.d-1090)<22 && archRange>.94 && archRange<1.26+.36*Math.abs((f.x+91)/89))

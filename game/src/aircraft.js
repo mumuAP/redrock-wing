@@ -232,8 +232,17 @@ function drawPanel(){
         }
       }
       c.restore();
-      c.save();c.rotate(-pi/3);
-      for(let j=0;j<=12;j++){c.fillStyle='white';c.fillRect(-2,-132,4,j%3?9:17);c.rotate(pi/18)}
+      c.save();c.beginPath();c.arc(0,0,123,-5*pi/6,-pi/6);
+      c.lineWidth=3;c.strokeStyle='#ceffff';c.stroke();
+      c.lineWidth=15;c.strokeStyle='#07224480';c.stroke();c.rotate(-pi/3);
+      for(let j=0;j<=12;j++){
+        c.fillStyle=j===6?'#ffe257':'white';c.fillRect(-2,-133,4,j%3?10:19);
+        if(j===2||j===10)label('40',-102,14,'#ffffff');
+        c.rotate(pi/18);
+      }
+      c.restore();c.save();c.rotate(f.bank);
+      c.beginPath();c.moveTo(0,-119);c.lineTo(-10,-101);c.lineTo(10,-101);c.closePath();
+      c.fillStyle='#ffdc55';c.fill();c.strokeStyle='#6c3923';c.lineWidth=1.6;c.stroke();
       c.restore();c.shadowColor='#f77d0b';c.shadowBlur=10;c.fillStyle='#ffce27';c.fillRect(-95,-6,65,12);c.fillRect(30,-6,65,12);circle(10,'#ffde52');
     }else{
       c.save();c.rotate(-2.37);c.shadowColor='#2bcaff';c.shadowBlur=7;

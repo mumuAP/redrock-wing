@@ -26,8 +26,22 @@ nav.inside{bottom:auto;top:4%;right:10%}
 nav.inside button{padding:.8em .85em;letter-spacing:.065em}
 #menu.won #help{display:none}
 #menu.won #info{background:#100f21a6;border-left:3px solid #ffb53a;padding:1.2vw 2vw;border-radius:5px}
-#menu.won h1{font-size:5.15vw}
-#menu.won strong{font-size:1.84vw}
+#menu.won h1{font-size:4.9vw}
+#menu.won strong{font-size:1.71vw}
+#menu.won section{gap:.45vw 1vw}
+#menu.won #info{width:35vw}
+#menu.won .strip{margin-top:.25vw}
+#menu.won #launch{margin:1.45vw 0}
+.profile{margin-top:1vw;line-height:2.1vw;font:bold 1vw Consolas,monospace;border-top:1px solid #ffffff30;padding-top:.65vw}
+.profile b{color:#65ffdf}.profile i{color:#ffbc50;font-style:normal}
+#replay{float:right;font-size:.85vw;padding:.35vw .65vw;color:#89ffea}
+#replay:hover{color:#152237}
+svg{display:block;width:100%;margin-top:.45vw}
+#player{position:absolute;bottom:5%;left:12%;width:76%;padding:1vw;background:#091426ea;border-radius:10px;display:flex;align-items:center;gap:1vw;font:bold 1.2vw monospace}
+#player[hidden]{display:none}
+#seek{flex:1;accent-color:#ffc255}
+#release{position:absolute;left:3%;top:67%;background:#ffbf40;color:#211632;letter-spacing:.06em;font:bold 1.28vw Consolas,monospace}
+#release:hover{background:#ffefae}
 #menu.won small{font-size:.96vw;letter-spacing:.14em}
 .strip,.record{font:bold 1vw Consolas,monospace;color:#89ffea;letter-spacing:.06em;margin-top:1vw}
 #menu.title h1{font-size:4vw;white-space:nowrap;margin:.43em 0}
@@ -59,15 +73,19 @@ strong{display:block;font:bold italic 2.35vw Arial}
 <div id="menu">
   <div id="tag"></div><h1></h1><div id="info"></div>
   <div class="actions"><button id="launch">Start</button><button id="next" hidden>Next Sortie</button><button id="hangar" hidden>Hangar</button></div>
-  <div id="help">W/S Pitch &nbsp; A/D Roll &nbsp; Q/E Yaw &nbsp; C View<br>Shift/Ctrl Throttle &nbsp; Space Boost &nbsp; R Restart<br>F Flaps &nbsp; M Mouse &nbsp; P Pause &nbsp; B Brake &nbsp; H Trim</div>
+  <div id="help">W/S Pitch &nbsp; A/D Roll &nbsp; Q/E Yaw &nbsp; C View<br>Shift/Ctrl Throttle &nbsp; Space Boost &nbsp; X Drop<br>F Flaps · M Mouse · P Pause · B Brake · H Trim · R Retry</div>
 </div>
 <nav hidden><button id="mouse">M · MOUSE</button><button id="view">C · VIEW</button><button id="pause">Ⅱ</button></nav>
 <button id="audio">♪ ON</button>
+<button hidden id="release"></button>
+<div hidden id="player"><button id="play">Ⅱ</button><span id="stamp"></span><input aria-label="Replay time" type="range" id="seek" min="0" step=".01"><button id="return">Report</button></div>
 <script src="vendor/three.min.js"></script>
 <script src="src/course.js"></script>
 <script src="src/routes.js"></script>
 <script src="src/campaign.js"></script>
 <script src="src/hangar.js"></script>
+<script src="src/missions.js"></script>
+<script src="src/replay.js"></script>
 <script src="src/flight.js"></script>
 <script src="src/sound.js"></script>
 <script src="src/scenery.js"></script>
@@ -75,6 +93,7 @@ strong{display:block;font:bold italic 2.35vw Arial}
 <script src="src/airfield.js"></script>
 <script src="src/aircraft.js"></script>
 <script src="src/weather.js"></script>
+<script src="src/particles.js"></script>
 <script src="src/render.js"></script>
 <script src="src/avionics.js"></script>
 <script src="src/hud.js"></script>

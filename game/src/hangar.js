@@ -9,7 +9,10 @@ const upgrades=[
   ['Tip tanks','+30% endurance · slower roll',a=>{a.burn/=1.3;a.roll*=.95}],
   ['Gyro avionics','−25% drift · quicker trim',a=>{a.drift*=.75;a.trim=1.18}],
   ['Heavy gear','+26% impact limit',a=>a.gear*=1.26],
-  ['Carbon prop','+4% thrust · −8% fuel',a=>{a.power*=1.04;a.burn*=.92}]
+  ['Carbon prop','+4% thrust · −8% fuel',a=>{a.power*=1.04;a.burn*=.92}],
+  ['Ram scoop','Fill 65% faster on a river pass',a=>a.scoop=1.65],
+  ['Steerable chute','Reduce parcel drift and release error by 45%',a=>a.guidance=.55],
+  ['Water diffuser','Widen the water footprint by 10 m',a=>a.spread=10]
 ];
 let craftIndex=0,airframe;
 function loadout(){
@@ -17,7 +20,7 @@ function loadout(){
   return progress[key]??=[];
 }
 function tuneAirframe(){
-  airframe={...fleet[craftIndex],burn:1,highLift:1,trim:1};
+  airframe={...fleet[craftIndex],burn:1,highLift:1,trim:1,scoop:1,guidance:1,spread:0};
   for(const i of loadout())upgrades[i][2](airframe);
 }
 tuneAirframe();
@@ -38,17 +41,18 @@ function cycleAircraft(direction){
 function displayHangar(){
   const a=airframe,r=routeRecord();
   f=newFlight();f.mode='title';
-  const record=medals[r.medal]+' · BEST '+r.best+(endless()?' · '+r.distance.toFixed(2)+' km · ×'+r.combo:'');
+  const record=medals[r.medal]+' · BEST '+r.best+(endless()?' · '+r.distance.toFixed(2)+' km · ×'+r.combo:
+    ' · '+(r.rescued||0)+'/3 '+({mail:'PARCELS',fire:'FIRES',relay:'CLIMBS'}[route().job])+(r.opsMedal?' · '+medals[r.opsMedal]:''));
   const line=(id,label)=>'<div class="selector"><button data-step="'+id+'-" aria-label="Previous '+id+'">‹</button><b>'+label+'</b><button data-step="'+id+'+" aria-label="Next '+id+'">›</button></div>';
   const content=line('route',route().name)+'<div class="brief">'+route().brief+'</div>'+
     '<div class="record">'+(canSave?record:'Session only · storage unavailable')+'</div>'+
     line('craft',a.name)+'<div class="brief">'+a.role+' · '+Math.round((18+a.power/a.drag)*1.944)+' kt · LDG THR '+approachThrottle()+'%</div>'+
     '<div id="mods">'+upgrades.map(([name,tip],i)=>'<button data-part="'+i+'" title="'+tip+'" aria-pressed="'+loadout().includes(i)+'">'+name+'</button>').join('')+'</div>';
-  showMenu('FLIGHT DECK   /   SORTIE 0'+(routeIndex+1)+' OF 04','REDROCK <span>WING</span>',content,'Start');
+  showMenu('FLIGHT DECK   /   SORTIE 0'+(routeIndex+1)+' OF '+pad(routes.length),'REDROCK <span>WING</span>',content,'Start');
   document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
     const dir=b.dataset.step.endsWith('+')?1:-1;
     if(b.dataset.step.startsWith('craft'))cycleAircraft(dir);
-    else{selectRoute((routeIndex+dir+4)%4);displayHangar()}
+    else{selectRoute((routeIndex+dir+routes.length)%routes.length);displayHangar()}
   });
   document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>togglePart(+b.dataset.part));
 }

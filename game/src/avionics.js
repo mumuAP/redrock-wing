@@ -35,6 +35,13 @@ function drawMovingMap(){
   for(const g of targets)ctx.lineTo(...point(g.x,g.d));
   ctx.strokeStyle='#fff7ab';ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([]);
   targets.forEach((g,i)=>disk(...point(g.x,g.d),i?5:7,i?white:amber,3));
+  sites().forEach((s,i)=>{
+    const [x,y]=point(s.x,s.d),fire=route().job==='fire';
+    if(marked(i)){textAt('✓',x,y+5,15,mint);return}
+    if(route().job==='relay')return;
+    disk(x,y,7,fire?'#ff982a':white,1.5);ctx.fillStyle=fire?'#ff490e':'#f01a37';ctx.fill();
+    if(fire)textAt('▲',x,y+3,11,'#fff675');else disk(x,y,3,white,2);
+  });
   ctx.rotate(f.yaw);
   ctx.fillStyle=white;ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(9,8);ctx.lineTo(0,4);ctx.lineTo(-9,8);ctx.fill();
   ctx.translate(0,-36);ctx.rotate(-f.yaw);
@@ -66,7 +73,7 @@ function drawInstrumentLandingSystem(){
   ctx.beginPath();ctx.moveTo(lateral,-46);ctx.lineTo(lateral,46);
   ctx.moveTo(-64,vertical);ctx.lineTo(64,vertical);
   ctx.strokeStyle='#61ffdd';ctx.stroke();ctx.restore();
-  plate(526,100,228,31);textAt(f.d<2680?'ILS 36   ·   LOC  /  GS':'RWY 36   ·   FLARE',640,121,15,mint);
+  plate(534,89,212,28);textAt(f.d<2680?'ILS 36   ·   LOC / GS':'RWY 36   ·   FLARE',640,108,14,mint);
 }
 function flightTelemetry(){
   const knots=Math.round(Math.hypot(f.windX,f.windD)*1.944);
@@ -80,8 +87,9 @@ function flightTelemetry(){
   textAt('VSI '+(vsi>0?'+':'')+vsi,1082,437,15,mint,'left');
   textAt(f.gLoad.toFixed(1)+'G',1230,437,15,white,'right');
   if(f.delta!==null){
-    plate(39,159,162,31);
-    textAt('GHOST '+(f.delta>0?'+':'')+f.delta.toFixed(2)+'s',120,180,15,f.delta>0?amber:mint);
+    const top=f.cockpit?178:159;
+    plate(39,top,162,31);
+    textAt('GHOST '+(f.delta>0?'+':'')+f.delta.toFixed(2)+'s',120,top+21,15,f.delta>0?amber:mint);
   }
   if(f.lift>1){
     plate(38,223,154,32);textAt('↑ LIFT '+f.lift.toFixed(1)+' m/s',115,245,15,amber);

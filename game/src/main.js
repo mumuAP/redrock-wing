@@ -22,7 +22,11 @@ function openHangar(){
   selectRoute(routeIndex);displayHangar();
 }
 $('#hangar').onclick=openHangar;
-$('#next').onclick=()=>{selectRoute((routeIndex+1)%4);displayHangar()};
+$('#next').onclick=()=>{selectRoute((routeIndex+1)%routes.length);displayHangar()};
+$('#release').onclick=releasePayload;
+$('#play').onclick=toggleReplay;
+$('#return').onclick=closeReplay;
+$('#seek').oninput=e=>seekReplay(+e.target.value);
 openHangar();
 function launch(resume=false){
   startSound();keys.clear();stickX=stickY=0;
@@ -64,13 +68,19 @@ glass.onclick=boost;
 const keyName=e=>e.code.startsWith('Key')?e.code.slice(3).toLowerCase():e.key;
 addEventListener('keydown',e=>{
   const k=keyName(e);
-  if(!['w','a','s','d','q','e','c','r','m','p','h','f','b','Control','Shift',' ','Enter','Escape'].includes(k)) return;
+  if(playback){
+    if(k==='Escape')closeReplay();
+    if(k===' '){e.preventDefault();if(!e.repeat)toggleReplay()}
+    return;
+  }
+  if(!['w','a','s','d','q','e','c','r','m','p','h','f','b','x','Control','Shift',' ','Enter','Escape'].includes(k)) return;
   e.preventDefault();if(e.repeat) return;
   keys.add(k);
   if(k==='Enter' && !$('#menu').hidden) launch(f.mode==='paused');
   if(k==='r') launch();
   if(k==='c') toggleView();
   if(k==='f') cycleFlaps();
+  if(k==='x') releasePayload();
   if(k==='p'||k==='Escape') pause();
   if(k==='m') toggleMouse();
   if(k==='h'&&f.mode==='flight'){assist=!assist;f.notice=assist?'AUTO TRIM':'MANUAL';f.flash=2}
@@ -87,10 +97,11 @@ function frame(now){
     f.x=10-(f.d-790)*.35;f.yaw=-.42;
     f.bank=-.31+Math.sin(elapsed*.56)*.17;
   }
+  tickReplay(dt);
   while(dt>0){
     const step=Math.min(dt,1/100);stepFlight(step);dt-=step;
   }
-  engineSound();renderWorld(elapsed);drawHUD();
+  engineSound();renderWorld(playback?playback.cursor:elapsed);drawHUD();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
